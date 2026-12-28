@@ -61,8 +61,8 @@ public sealed partial class TreemapControl : UserControl
 
         EmptyStateText.Visibility = Visibility.Collapsed;
 
-        double width = this.ActualWidth;
-        double height = this.ActualHeight;
+        double width = this.ActualWidth - 2;   // 1px border each side
+        double height = this.ActualHeight - 2;
 
         if (width <= 10 || height <= 10)
             return;
@@ -133,7 +133,7 @@ public sealed partial class TreemapControl : UserControl
             {
                 var labelStack = new StackPanel
                 {
-                    Margin = new Thickness(6, 4, 6, 4),
+                    Margin = new Thickness(8, 6, 8, 4),
                     VerticalAlignment = VerticalAlignment.Top
                 };
 

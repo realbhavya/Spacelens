@@ -7,7 +7,7 @@
     mc:Ignorable="d"
     SizeChanged="OnSizeChanged">
 
-    <Grid Background="#E7E0EC" CornerRadius="24" BorderBrush="#CAC4D0" BorderThickness="1">
+    <Grid Background="#E7E0EC" CornerRadius="13" BorderBrush="#CAC4D0" BorderThickness="1">
         <Canvas x:Name="TreemapCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         <TextBlock x:Name="EmptyStateText" Text="Scan a folder to view interactive Treemap"
                    Foreground="#49454F" FontSize="14"
