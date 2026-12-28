@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="1.0.0.0" name="SpaceLens.App.app"/>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10/11 compatibility -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+      <!--
+        Opt out of UI Automation cross-process/cross-thread COM marshaling in unpackaged WinUI 3.
+        Without this, uiautomationcore.dll probes the XAML window from a background COM thread
+        causing STATUS_STOWED_EXCEPTION (0xC000027B) wrapping RPC_E_WRONG_THREAD (0x8001010E)
+        inside Microsoft.UI.Xaml.dll+0x3A9C5D at startup.
+        See: https://github.com/microsoft/WindowsAppSDK/issues/4483
+      -->
+      <disableWindowFiltering xmlns="http://schemas.microsoft.com/SMI/2011/WindowsSettings">true</disableWindowFiltering>
+    </windowsSettings>
+  </application>
+
+  <!--
+    Declare that this application is DPI-aware and supports the STA threading model
+    required by WinUI 3 XAML hosting in unpackaged mode.
+  -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+</assembly>

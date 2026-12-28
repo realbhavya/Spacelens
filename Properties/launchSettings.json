@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SpaceLens.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "SpaceLens.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

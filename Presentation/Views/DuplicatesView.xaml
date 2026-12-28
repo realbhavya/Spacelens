@@ -1,0 +1,138 @@
+<UserControl
+    x:Class="SpaceLens.App.Presentation.Views.DuplicatesView"
+    x:Name="DuplicatesRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:scanning="using:SpaceLens.App.ScanningEngine"
+    xmlns:entities="using:SpaceLens.App.Domain.Entities"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28">
+        <StackPanel Spacing="24" HorizontalAlignment="Stretch">
+            
+            <!-- Header -->
+            <Grid>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Duplicate Files Center" Foreground="#1C1B1F" FontSize="26" FontWeight="Bold" />
+                    <TextBlock Text="Cryptographic match detection with NTFS hardlink analysis and smart keeper selection." Foreground="#49454F" FontSize="13" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PrimaryPillButtonStyle}" Content="⚡ Auto-Clean All (Keep Best)"
+                            Command="{Binding CleanAllDuplicatesKeepBestCommand}" FontWeight="SemiBold"
+                            CornerRadius="20" Padding="14,8" />
+
+                    <Border Background="#F3EDF7" BorderBrush="Transparent" BorderThickness="1" CornerRadius="20" Padding="14,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Duplicate Groups:" Foreground="#49454F" FontSize="13" />
+                            <TextBlock Text="{Binding DuplicateGroupCount}" Foreground="#8A5000" FontSize="14" FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- Duplicates List -->
+            <ListView ItemsSource="{Binding DuplicateGroups}" SelectionMode="None">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#F3EDF7" BorderBrush="Transparent" BorderThickness="1" CornerRadius="24" Padding="18" Margin="0,0,0,16">
+                            <StackPanel Spacing="12">
+                                
+                                <!-- Group Header -->
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Border Background="#8A5000" CornerRadius="8" Padding="6,2">
+                                            <TextBlock Text="MATCH GROUP" Foreground="#E7E0EC" FontSize="10" FontWeight="Bold" />
+                                        </Border>
+                                        <TextBlock Text="{Binding MatchCountText}" Foreground="#1C1B1F" FontSize="14" FontWeight="Bold" />
+                                        
+                                        <!-- Hardlink / Duplicate status badge -->
+                                        <Border Background="#E7E0EC" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="8,2">
+                                            <TextBlock Text="{Binding LinkStatusText}" Foreground="{Binding LinkStatusColor}" FontSize="11" FontWeight="SemiBold" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FormattedSize}" Foreground="#6750A4" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Button Content="⚡ Keep Best Copy"
+                                                Command="{Binding DataContext.CleanDuplicateGroupKeepBestCommand, ElementName=DuplicatesRoot}"
+                                                CommandParameter="{Binding}"
+                                                Background="#E8DEF8" Foreground="#1D192B" FontSize="12" FontWeight="SemiBold"
+                                                CornerRadius="20" Padding="10,4" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Individual Files in Group -->
+                                <ItemsControl ItemsSource="{Binding Files}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Padding="12,10" Background="#E7E0EC" CornerRadius="20" Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{Binding Name}" Foreground="#1C1B1F" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        
+                                                        <!-- Keeper / Redundant Badge -->
+                                                        <Border Background="#C4EED0" BorderBrush="#146C2E" BorderThickness="1" CornerRadius="8" Padding="6,1"
+                                                                Visibility="{Binding KeeperVisibility}">
+                                                            <TextBlock Text="👑 Keep (Easiest Access)" Foreground="#146C2E" FontSize="10" FontWeight="Bold" />
+                                                        </Border>
+
+                                                        <Border Background="#F9DEDC" BorderBrush="#B3261E" BorderThickness="1" CornerRadius="8" Padding="6,1"
+                                                                Visibility="{Binding RedundantVisibility}">
+                                                            <TextBlock Text="🗑️ Redundant Copy" Foreground="#B3261E" FontSize="10" FontWeight="Bold" />
+                                                        </Border>
+
+                                                        <!-- Hardlink badge -->
+                                                        <Border Background="#E8DEF8" BorderBrush="#6750A4" BorderThickness="1" CornerRadius="8" Padding="6,1"
+                                                                Visibility="{Binding HardLinkVisibility}">
+                                                            <TextBlock Text="🔗 Hardlink (Same Sector)" Foreground="#6750A4" FontSize="10" FontWeight="Bold" />
+                                                        </Border>
+
+                                                        <!-- ReparsePoint badge -->
+                                                        <Border Background="#FFD8E4" BorderBrush="#6750A4" BorderThickness="1" CornerRadius="8" Padding="6,1"
+                                                                Visibility="{Binding ReparseVisibility}">
+                                                            <TextBlock Text="↗️ Softlink / Reparse" Foreground="#6750A4" FontSize="10" FontWeight="Bold" />
+                                                        </Border>
+
+                                                        <!-- Safety badge -->
+                                                        <Border Background="#F3EDF7" BorderBrush="{Binding SafetyBadgeColor}" BorderThickness="1" CornerRadius="8" Padding="6,1">
+                                                            <TextBlock Text="{Binding SafetyBadgeText}" Foreground="{Binding SafetyBadgeColor}" FontSize="10" FontWeight="Bold" />
+                                                        </Border>
+                                                    </StackPanel>
+
+                                                    <TextBlock Text="{Binding Path}" Foreground="#49454F" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
+                                                    <TextBlock Text="{Binding FormattedLastModified}" Foreground="#49454F" FontSize="12" VerticalAlignment="Center" />
+                                                    <Button Content="📂 Reveal"
+                                                            Command="{Binding DataContext.OpenInExplorerCommand, ElementName=DuplicatesRoot}"
+                                                            CommandParameter="{Binding Path}"
+                                                            Background="#E8DEF8" Foreground="#1D192B" BorderThickness="0" CornerRadius="20" Padding="8,4" />
+                                                    <Button Content="🗑️ Delete Copy"
+                                                            IsEnabled="{Binding CanDelete}"
+                                                            Command="{Binding DataContext.DeleteNodeCommand, ElementName=DuplicatesRoot}"
+                                                            CommandParameter="{Binding}"
+                                                            Background="#F9DEDC" Foreground="#410E0B" FontWeight="SemiBold" BorderThickness="0" CornerRadius="20" Padding="8,4" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
